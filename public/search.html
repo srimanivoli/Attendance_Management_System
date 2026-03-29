@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Search Student</title>
+
+<!-- Connect CSS -->
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>Attendance Management System</header>
+
+<div class="container">
+
+<h2>Search Student</h2>
+
+<input id="roll" placeholder="Enter Roll Number">
+
+<br><br>
+
+<button onclick="search()">Search</button>
+
+<br><br>
+
+<div id="result"></div>
+
+<br>
+
+<div class="nav">
+<a href="dashboard.html">Dashboard</a>
+<a href="students.html">Students</a>
+<a href="attendence.html">Mark Attendance</a>
+<a href="report.html">Reports</a>
+<a href="profile.html">Profile</a>
+</div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:5000";
+
+function search(){
+    let roll = document.getElementById("roll").value;
+
+    if (!roll) {
+        alert("Please enter a roll number");
+        return;
+    }
+
+    fetch(API + "/students")
+    .then(res => res.json())
+    .then(data => {
+        let student = data.find(s => s.roll == roll);
+
+        if(student){
+            const percentage = student.total === 0 ? 0 : ((student.present / student.total) * 100).toFixed(2);
+            document.getElementById("result").innerHTML =
+            "<div class='card'><strong>Name:</strong> " + student.name + "<br><strong>Attendance:</strong> " + percentage + "% (" + student.present + "/" + student.total + ")</div>";
+        }
+        else{
+            document.getElementById("result").innerHTML =
+            "<div class='card' style='color:red;'>Student not found</div>";
+        }
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        document.getElementById("result").innerHTML = "<div class='card' style='color:red;'>Error searching. Server not running?</div>";
+    });
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Attendance Report</title>
+
+<!-- Connect CSS -->
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>Attendance Management System</header>
+
+<div class="container">
+
+<h2>Attendance Report</h2>
+
+<button onclick="loadReport()">Load Report</button>
+
+<ul id="report"></ul>
+
+<br>
+
+<div class="nav">
+<a href="dashboard.html">Dashboard</a>
+<a href="students.html">Students</a>
+<a href="attendence.html">Mark Attendance</a>
+<a href="search.html">Search</a>
+<a href="profile.html">Profile</a>
+</div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:5000";
+
+function loadReport(){
+    fetch(API + "/students")
+    .then(res => res.json())
+    .then(data => {
+        let ul = document.getElementById("report");
+        ul.innerHTML = "";
+
+        if (data.length === 0) {
+            ul.innerHTML = "<li>No students found</li>";
+            return;
+        }
+
+        data.forEach(s => {
+            let li = document.createElement("li");
+            const percentage = s.total === 0 ? 0 : ((s.present / s.total) * 100).toFixed(2);
+            li.innerHTML = `<strong>${s.name}</strong> - Attendance: ${percentage}% (${s.present}/${s.total})`;
+            ul.appendChild(li);
+        });
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        document.getElementById("report").innerHTML = "<li style='color:red;'>Error loading report. Server not running?</li>";
+    });
+}
+
+</script>
+
+</body>
+</html>

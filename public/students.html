@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Students</title>
+
+<!-- Connect CSS -->
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>Attendance Management System</header>
+
+<div class="container">
+
+<h2>Add Student</h2>
+
+<input id="name" placeholder="Name">
+<input id="roll" placeholder="Roll Number">
+<input id="dept" placeholder="Department">
+<input id="year" placeholder="Year">
+
+<button onclick="addStudent()">Add Student</button>
+
+<h2>Students List</h2>
+
+<ul id="studentList"></ul>
+
+<br>
+
+<div class="nav">
+<a href="dashboard.html">Dashboard</a>
+<a href="attendence.html">Mark Attendance</a>
+<a href="report.html">Reports</a>
+<a href="search.html">Search</a>
+<a href="profile.html">Profile</a>
+</div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:5000";
+
+function addStudent(){
+    const name = document.getElementById("name").value;
+    const roll = document.getElementById("roll").value;
+    const dept = document.getElementById("dept").value;
+    const year = document.getElementById("year").value;
+
+    if (!name) {
+        alert("Please enter student name");
+        return;
+    }
+
+    fetch(API + "/add-student", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            roll: roll,
+            dept: dept,
+            year: year
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Student Added Successfully");
+        document.getElementById("name").value = "";
+        document.getElementById("roll").value = "";
+        document.getElementById("dept").value = "";
+        document.getElementById("year").value = "";
+        loadStudents();
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        alert("Error adding student. Make sure the server is running.");
+    });
+}
+
+function loadStudents(){
+    fetch(API + "/students")
+    .then(res => res.json())
+    .then(data => {
+        let list = document.getElementById("studentList");
+        list.innerHTML = "";
+
+        if (data.length === 0) {
+            list.innerHTML = "<li>No students added yet</li>";
+            return;
+        }
+
+        data.forEach(s => {
+            let li = document.createElement("li");
+            const roll = s.roll ? ` - Roll: ${s.roll}` : "";
+            li.innerText = s.name + roll;
+            list.appendChild(li);
+        });
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        let list = document.getElementById("studentList");
+        list.innerHTML = "<li style='color:red;'>Error loading students. Server not running?</li>";
+    });
+}
+
+loadStudents();
+
+</script>
+
+</body>
+</html>

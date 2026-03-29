@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Mark Attendance</title>
+
+<!-- Connect CSS -->
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>Attendance Management System</header>
+
+<div class="container">
+
+<h2>Mark Attendance</h2>
+
+<div id="students"></div>
+
+<br>
+<button onclick="submitAttendance()">Submit Attendance</button>
+
+<br><br>
+
+<div class="nav">
+<a href="dashboard.html">Dashboard</a>
+<a href="students.html">Students</a>
+<a href="report.html">Reports</a>
+<a href="search.html">Search</a>
+<a href="profile.html">Profile</a>
+</div>
+
+</div>
+
+<script>
+
+let students = [];
+
+fetch("http://localhost:5000/students")
+.then(res => res.json())
+.then(data => {
+
+students = data;
+
+let div = document.getElementById("students");
+div.innerHTML = "";
+
+data.forEach(s => {
+
+div.innerHTML += `
+<div class="card">
+<p><b>${s.name}</b></p>
+
+<select id="${s.id}">
+<option value="present">Present</option>
+<option value="absent">Absent</option>
+</select>
+
+</div>
+`;
+
+});
+
+})
+.catch(error => {
+    console.error("Error loading students:", error);
+    document.getElementById("students").innerHTML = "<p style='color:red;'>Error loading students. Make sure the server is running.</p>";
+});
+
+function submitAttendance(){
+
+students.forEach(s => {
+
+let status = document.getElementById(s.id).value;
+
+fetch("http://localhost:5000/mark-attendance/" + s.id, {
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({status})
+});
+
+});
+
+alert("Attendance Saved");
+
+}
+
+</script>
+
+</body>
+</html>
